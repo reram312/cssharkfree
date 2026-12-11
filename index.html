@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSsharkFree — сервер CS2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#050A14;
+  --panel:#0C1526;
+  --line:#182A47;
+  --text:#E6EEF9;
+  --muted:#8FA3BF;
+  --accent:#2AA7FF;
+  --accent2:#6FE0FF;
+  --ink:#04111F;
+  --ok:#34D399;
+  --warn:#FBBF24;
+  --err:#FF4757;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 420px at 80% -10%,#0E2A55 0,transparent 70%),var(--bg);color:var(--text);font:400 16px/1.6 Manrope,system-ui,sans-serif}
+h1,h2,h3{font-family:Unbounded,Impact,sans-serif;font-weight:700;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:700 17px Unbounded,sans-serif;text-decoration:none;color:var(--text);cursor:pointer}
+.logo svg{width:34px;height:34px}
+.logo span{color:var(--accent2)}
+.nav-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav-tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);padding:4px;border-radius:10px}
+.tab-btn{background:transparent;color:var(--muted);border:0;border-radius:7px;padding:7px 12px;font:700 13px Manrope,sans-serif;cursor:pointer;transition:all .15s}
+.tab-btn:hover{color:var(--text);background:rgba(255,255,255,.04);transform:none}
+.tab-btn.active{background:var(--accent);color:var(--ink)}
+
+/* Офіційна зелена кнопка Steam */
+.steam-signin-btn{
+  background:linear-gradient(180deg,#75b022 5%,#588a1b 95%);
+  color:#d2efa9;
+  border:1px solid #8ed629;
+  border-radius:8px;
+  padding:8px 14px;
+  font:800 13px Manrope,sans-serif;
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  text-shadow:1px 1px 0 rgba(0,0,0,.4);
+  transition:filter .15s,transform .12s;
+}
+.steam-signin-btn:hover{filter:brightness(1.12);color:#fff;transform:translateY(-1px)}
+.steam-signin-btn.big{padding:14px 24px;font-size:16px;border-radius:10px}
+.steam-signin-btn svg{width:20px;height:20px;fill:currentColor}
+.user-pill{
+  background:var(--panel);
+  color:var(--accent2);
+  border:1px solid rgba(42,167,255,.4);
+  border-radius:8px;
+  padding:6px 12px;
+  font:700 13px Manrope,sans-serif;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+.user-pill img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+
+.lang-select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:600 13px Manrope,sans-serif;cursor:pointer;outline:none}
+.lang-select:focus-visible{outline:2px solid var(--accent2)}
+
+.view{display:none}
+.view.active{display:block}
+
+.hero{padding:44px 0 36px}
+.status-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(42,167,255,.1);border:1px solid rgba(42,167,255,.3);border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--accent2);margin-bottom:18px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1{font-size:clamp(28px,7.5vw,52px);line-height:1.1}
+h1 span{color:var(--accent2)}
+.hero p{color:var(--muted);max-width:52ch;margin:14px 0 24px;font-size:16.5px}
+.connect{display:flex;gap:10px;flex-wrap:wrap}
+.ip{flex:1 1 240px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:13px 16px;font:600 15.5px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;display:flex;align-items:center}
+button,.btn{font:800 15px Manrope,sans-serif;background:var(--accent);color:var(--ink);border:0;border-radius:8px;padding:13px 22px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .15s,border-color .15s}
+button:hover,.btn:hover{background:#47b4ff;transform:translateY(-1px)}
+button.alt,.btn.alt{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.alt:hover,.btn.alt:hover{background:rgba(255,255,255,.04);border-color:var(--muted)}
+button.danger{background:rgba(255,71,87,.15);color:#ff6b81;border:1px solid rgba(255,71,87,.35)}
+button.danger:hover{background:rgba(255,71,87,.25)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.hint{font-size:13px;color:var(--muted);margin-top:8px;min-height:20px}
+section{padding:34px 0;border-top:1px solid var(--line)}
+h2{font-size:22px;margin-bottom:18px}
+
+/* Вкладка Мій Профіль */
+.prof-wrap{padding:32px 0 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:18px}
+.auth-center{text-align:center;padding:28px 16px}
+.auth-center p{color:var(--muted);max-width:48ch;margin:10px auto 22px;font-size:15px}
+.shield-note{font-size:12.5px;color:var(--muted);margin-top:14px}
+
+.profile-header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.user-box{display:flex;align-items:center;gap:14px}
+.steam-ava{width:72px;height:72px;border-radius:14px;background:linear-gradient(135deg,#0E2A55,#2AA7FF);border:2px solid #8ed629;display:flex;align-items:center;justify-content:center;font:700 22px Unbounded,sans-serif;color:#fff;flex-shrink:0;overflow:hidden}
+.steam-ava img{width:100%;height:100%;object-fit:cover;display:block}
+.user-info h3{font-size:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font:800 12px Manrope,sans-serif;padding:3px 9px;border-radius:6px;background:rgba(117,176,34,.2);color:#a4d007;border:1px solid rgba(142,214,41,.4)}
+.badge.pending{background:rgba(251,191,36,.12);color:var(--warn);border-color:rgba(251,191,36,.35)}
+.steam-id-line{font:600 13px ui-monospace,Menlo,Consolas,monospace;color:var(--muted);margin-top:4px}
+.steam-link{display:inline-flex;align-items:center;gap:5px;color:var(--accent2);font-size:13px;font-weight:700;text-decoration:none;margin-top:4px}
+.steam-link:hover{text-decoration:underline}
+
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:650px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+.stat-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.stat-lbl{font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.stat-val{font:700 21px Unbounded,sans-serif;color:var(--text)}
+.stat-val.accent{color:var(--accent2)}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:3px}
+
+.matches-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.empty-matches{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:24px 18px;text-align:center;color:var(--muted);font-size:14.5px}
+
+.tiers{display:grid;gap:14px}
+.tier{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+.tier:hover{transform:translateY(-2px)}
+.tier.vip{border-color:var(--accent)}
+.tier.pre{border-color:var(--accent2);box-shadow:inset 0 3px 0 var(--accent2)}
+.tier h3{font-size:18px}
+.price{font:800 26px Manrope,sans-serif;margin:8px 0 12px}
+.price small{font-size:13px;color:var(--muted);font-weight:600}
+.tier ul{margin:0 0 18px;padding-left:18px;color:var(--muted);font-size:14.5px;flex:1}
+.tier li{margin:5px 0}
+.tier li b{color:var(--text)}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+label{font-size:14px;color:var(--muted);font-weight:600}
+input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px 12px;font:600 15px Manrope,sans-serif;width:180px}
+input[type=color]{width:46px;height:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:2px;cursor:pointer}
+.mode-switch{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px;gap:4px}
+.mode-btn{padding:7px 14px;font-size:13px;border-radius:6px;background:transparent;color:var(--muted)}
+.mode-btn:hover{background:rgba(255,255,255,.05);color:var(--text);transform:none}
+.mode-btn.active{background:var(--accent);color:var(--ink)}
+.sound-grid{display:grid;gap:10px;margin-bottom:14px}
+@media (min-width:650px){.sound-grid{grid-template-columns:repeat(3,1fr)}}
+.sound-box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;transition:opacity .2s,border-color .2s}
+.sound-box.locked{opacity:.55;border-style:dashed}
+.sound-box label{font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+.vip-badge{font-size:11px;font-weight:800;padding:2px 6px;border-radius:4px;background:rgba(42,167,255,.15);color:var(--accent2)}
+.sound-box select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:600 13px Manrope,sans-serif;width:100%}
+.sound-box select:disabled{cursor:not-allowed;opacity:.6}
+.chat{background:#030710;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:600 15px ui-monospace,Menlo,Consolas,monospace;margin-bottom:14px}
+.chat .tag{color:var(--accent2)}
+.stage{position:relative;height:78px;background:#030710;border:1px solid var(--line);border-radius:8px;margin-bottom:14px;overflow:hidden}
+.pop{position:absolute;left:50%;top:46px;font:800 26px Manrope,sans-serif;transform:translateX(-50%);opacity:0;pointer-events:none;white-space:nowrap}
+.pop.go{animation:rise .9s ease-out}
+@keyframes rise{0%{opacity:1;top:46px}100%{opacity:0;top:4px}}
+.btn-hs{background:#FF4757;color:#fff}
+.btn-hs:hover{background:#ff6b81}
+.steps{margin:0;padding-left:20px;color:var(--muted)}
+.steps li{margin:9px 0}
+.steps b{color:var(--text)}
+.steps a{color:var(--accent2);text-decoration:underline}
+code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:2px 6px;font-size:13.5px;color:var(--accent2)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:800;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';color:var(--accent2);font-size:18px;font-weight:700}
+details[open] summary::after{content:'−'}
+details p{margin:10px 0 0;color:var(--muted);font-size:14.5px}
+.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+footer{padding:26px 0 42px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--accent2);text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media (min-width:700px){.tiers{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pop.go{animation-duration:.01s}.status-dot{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a href="#home" class="logo" id="logoBtn">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M3 40C13 25 34 22 46 30L61 19 56 36 62 51 46 43C34 51 13 50 3 40Z" fill="#2AA7FF"/>
+      <path d="M25 28 33 9 39 30Z" fill="#6FE0FF"/>
+      <path d="M11 42C20 47 32 47 42 42" fill="none" stroke="#04111F" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="13" cy="36" r="2" fill="#04111F"/>
+      <path d="M25 34v5M30 34v5M35 34v5" stroke="#04111F" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    CS<span>shark</span>Free
+  </a>
+  <div class="nav-right">
+    <div class="nav-tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabHome" data-i18n="tab_home">Головна</button>
+      <button type="button" class="tab-btn" id="tabProfile" data-i18n="tab_profile">Мій профіль</button>
+    </div>
+
+    <!-- Кнопка входу через Steam або плашка користувача зверху справа -->
+    <a href="/.netlify/functions/steam?action=login" class="steam-signin-btn" id="steamLoginTop">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.98 0a12 12 0 0 0-11.9 10.6l6.43 2.66a3.38 3.38 0 0 1 1.91-.59l2.86-4.15v-.06a4.5 4.5 0 1 1 4.5 4.5h-.1l-4.08 2.92a3.39 3.39 0 0 1-6.71.63L.29 14.6A12 12 0 1 0 11.98 0zm-4.46 18.2l-1.46-.6a2.54 2.54 0 0 0 4.62.28 2.54 2.54 0 0 0-1.36-3.32l1.51.62a1.87 1.87 0 0 1-1.43 3.45 1.87 1.87 0 0 1-1.88-.43zm11.26-9.74a3 3 0 1 0-6 0 3 3 0 0 0 6 0zm-5.25 0a2.25 2.25 0 1 1 4.5 0 2.25 2.25 0 0 1-4.5 0z"/></svg>
+      <span data-i18n="btn_steam_login">Увійти через Steam</span>
+    </a>
+    <button type="button" class="user-pill" id="userPillTop" style="display:none"></button>
+
+    <select id="lang" class="lang-select" aria-label="Language">
+      <option value="uk">🇺🇦 UK</option>
+      <option value="en">🇬🇧 EN</option>
+      <option value="ru">🇷🇺 RU</option>
+      <option value="pl">🇵🇱 PL</option>
+      <option value="de">🇩🇪 DE</option>
+    </select>
+  </div>
+</nav>
+
+<!-- ВКЛАДКА 1: ГОЛОВНА -->
+<div id="viewHome" class="view active">
+  <header class="hero">
+    <div class="status-pill"><span class="status-dot"></span><span data-i18n="status_text">Набір перших гравців • Скоро запуск</span></div>
+    <h1 data-i18n-html="hero_title">CS<span>shark</span>Free: сервер CS2 без читерів</h1>
+    <p data-i18n="hero_desc">Українська спільнота, чесна адміністрація і VIP із власними звуками, показом урону та кольоровим ніком.</p>
+    <div class="connect">
+      <div class="ip" id="ip"></div>
+      <button id="copy" type="button" data-i18n="btn_copy">Скопіювати</button>
+      <button type="button" class="alt" id="goProfHero" data-i18n="tab_profile">Мій профіль</button>
+    </div>
+    <div class="hint" id="hint" role="status"></div>
+  </header>
+
+  <section id="tarifs">
+    <h2 data-i18n="sec_tarifs">Тарифи</h2>
+    <div class="tiers">
+      <div class="tier">
+        <h3>Free</h3>
+        <div class="price" data-i18n="price_free">0 ₴</div>
+        <ul>
+          <li data-i18n="f1">Вхід на всі режими</li>
+          <li data-i18n="f2">Статистика й ранги</li>
+          <li data-i18n="f3">Клани та івенти</li>
+        </ul>
+        <a class="btn alt" href="#join" data-i18n="btn_free">Грати безкоштовно</a>
+      </div>
+
+      <div class="tier vip">
+        <h3>VIP</h3>
+        <div class="price"><span data-i18n="price_vip">100 ₴</span> <small data-i18n="per_month">/ місяць</small></div>
+        <ul>
+          <li data-i18n-html="v1">Тег <b>[VIP]</b> у чаті</li>
+          <li data-i18n="v2">Власний звук пострілу, влучання та хедшоту</li>
+          <li data-i18n="v3">Показ урону при влучанні</li>
+          <li data-i18n="v4">Різнокольоровий нік на твій вибір</li>
+          <li data-i18n="v5">Слот поза чергою</li>
+        </ul>
+        <a class="btn" href="#buy" data-i18n="btn_vip">Купити VIP</a>
+      </div>
+
+      <div class="tier pre">
+        <h3>Premium</h3>
+        <div class="price"><span data-i18n="price_pre">200 ₴</span> <small data-i18n="per_month">/ місяць</small></div>
+        <ul>
+          <li data-i18n-html="p1"><b>Усе з VIP</b></li>
+          <li data-i18n="p2">Кастомні скіни CSsharkFree</li>
+          <li data-i18n-html="p3">Тег <b>[PREMIUM]</b></li>
+          <li data-i18n="p4">Закриті івенти й турніри</li>
+        </ul>
+        <a class="btn" href="#buy" data-i18n="btn_pre">Купити Premium</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <h2 data-i18n="sec_demo">Спробуй VIP-перки</h2>
+    <div class="demo">
+      <div class="row" style="justify-content:space-between">
+        <div class="row" style="margin:0">
+          <label for="nick" data-i18n="lbl_nick">Нік</label>
+          <input id="nick" type="text" maxlength="16" value="Shark">
+          <label for="col" data-i18n="lbl_col">Колір</label>
+          <input id="col" type="color" value="#2AA7FF">
+        </div>
+        <div class="mode-switch" role="group" aria-label="Status">
+          <button type="button" id="modeVip" class="mode-btn active">VIP ON</button>
+          <button type="button" id="modeFree" class="mode-btn">Free</button>
+        </div>
+      </div>
+
+      <div class="chat" id="chat"></div>
+
+      <div class="sound-grid" id="soundGrid">
+        <div class="sound-box" id="boxShot">
+          <label for="selShot"><span data-i18n="lbl_snd_shot">Звук пострілу</span> <span class="vip-badge">VIP</span></label>
+          <select id="selShot">
+            <option value="awp" data-i18n="opt_shot_awp">AWP Грім</option>
+            <option value="laser" data-i18n="opt_shot_laser">Лазерний імпульс</option>
+            <option value="deagle" data-i18n="opt_shot_deagle">Важкий Deagle</option>
+          </select>
+        </div>
+        <div class="sound-box" id="boxHit">
+          <label for="selHit"><span data-i18n="lbl_snd_hit">Звук влучання</span> <span class="vip-badge">VIP</span></label>
+          <select id="selHit">
+            <option value="spark" data-i18n="opt_hit_spark">Електро-удар</option>
+            <option value="thud" data-i18n="opt_hit_thud">Бронебійний глухий</option>
+            <option value="bell" data-i18n="opt_hit_bell">Дзвінкий хітмаркер</option>
+          </select>
+        </div>
+        <div class="sound-box" id="boxHs">
+          <label for="selHs"><span data-i18n="lbl_snd_hs">Звук хедшоту</span> <span class="vip-badge">VIP</span></label>
+          <select id="selHs">
+            <option value="skull" data-i18n="opt_hs_skull">💥 Пролом черепа (Жосткий)</option>
+            <option value="bass" data-i18n="opt_hs_bass">🔊 Бас-вибух + дзвін</option>
+            <option value="cyber" data-i18n="opt_hs_cyber">⚡ Фаталіті розряд</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="stage" aria-hidden="true"><div class="pop" id="pop"></div></div>
+
+      <div class="row" style="margin:0">
+        <button type="button" id="shot" class="alt" data-i18n="btn_shot">Постріл</button>
+        <button type="button" id="hit" data-i18n="btn_hit">Влучання</button>
+        <button type="button" id="hs" class="btn-hs" data-i18n="btn_hs">Хедшот</button>
+      </div>
+      <div class="hint" id="demoStatus" role="status"></div>
+    </div>
+  </section>
+
+  <section id="join">
+    <h2 data-i18n="sec_join">Як підключитися</h2>
+    <ol class="steps">
+      <li data-i18n-html="j1">Запусти <b>CS2</b> і відкрий консоль клавішею <code>~</code>.</li>
+      <li data-i18n-html="j2">Встав команду з кнопки вище: <code>connect IP:порт</code>.</li>
+      <li data-i18n="j3">Натисни Enter і вибери команду. Усе, ти на сервері.</li>
+    </ol>
+  </section>
+
+  <section id="buy">
+    <h2 data-i18n="sec_buy">Як купити VIP чи Premium</h2>
+    <ol class="steps">
+      <li data-i18n="b1">Напиши нам у Telegram, який тариф потрібен.</li>
+      <li data-i18n-html="b2">Увійди через Steam на сайті або надішли свій <b>SteamID</b> (можна подивитися на <a href="https://store.steampowered.com/account/" target="_blank" rel="noopener">офіційному сайті Steam</a>) і бажаний колір ніка.</li>
+      <li data-i18n="b3">Після оплати VIP вмикається на 30 днів.</li>
+    </ol>
+    <div class="links">
+      <a class="btn" href="https://t.me/reramer" target="_blank" rel="noopener" data-i18n="btn_tg_admin">Написати @reramer</a>
+      <a class="btn alt" href="https://t.me/+ctKwA-FFgnkyNDli" target="_blank" rel="noopener" data-i18n="btn_tg_channel">Telegram-канал</a>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="sec_faq">Питання</h2>
+    <details>
+      <summary data-i18n="q1">Чи можна грати без оплати?</summary>
+      <p data-i18n="a1">Так. Free дає повний доступ до всіх режимів, VIP лише додає зручності.</p>
+    </details>
+    <details>
+      <summary data-i18n="q2">Що буде, коли місяць закінчиться?</summary>
+      <p data-i18n="a2">Привілеї вимкнуться. Продовжити можна в будь-який момент, нік і кольори збережемо.</p>
+    </details>
+    <details>
+      <summary data-i18n="q3">Правила сервера</summary>
+      <p data-i18n="a3">Без читів і образ, не псуй гру команді, слухай адміністрацію. За читерство бан назавжди.</p>
+    </details>
+  </section>
+</div>
+
+<!-- ВКЛАДКА 2: МІЙ ПРОФІЛЬ (ТІЛЬКИ РЕАЛЬНИЙ STEAM OPENID) -->
+<div id="viewProfile" class="view">
+  <div class="prof-wrap">
+    <!-- Екран до входу -->
+    <div class="card auth-center" id="loginCard">
+      <h2 data-i18n="steam_gate_title">Авторизація через Steam</h2>
+      <p data-i18n="steam_gate_desc">Натисни кнопку нижче, щоб увійти через офіційну сторінку Steam. Сайт отримає лише твій справжній SteamID64, нік і аватарку — чужий акаунт підставити неможливо.</p>
+      <a href="/.netlify/functions/steam?action=login" class="steam-signin-btn big">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.98 0a12 12 0 0 0-11.9 10.6l6.43 2.66a3.38 3.38 0 0 1 1.91-.59l2.86-4.15v-.06a4.5 4.5 0 1 1 4.5 4.5h-.1l-4.08 2.92a3.39 3.39 0 0 1-6.71.63L.29 14.6A12 12 0 1 0 11.98 0zm-4.46 18.2l-1.46-.6a2.54 2.54 0 0 0 4.62.28 2.54 2.54 0 0 0-1.36-3.32l1.51.62a1.87 1.87 0 0 1-1.43 3.45 1.87 1.87 0 0 1-1.88-.43zm11.26-9.74a3 3 0 1 0-6 0 3 3 0 0 0 6 0zm-5.25 0a2.25 2.25 0 1 1 4.5 0 2.25 2.25 0 0 1-4.5 0z"/></svg>
+        <span>Sign in through STEAM</span>
+      </a>
+      <div class="shield-note" data-i18n="steam_shield">Офіційна перевірка Steam OpenID • Пароль від Steam сайту не передається</div>
+      <div class="hint" id="authErrorHint" style="color:#ff6b81;margin-top:10px"></div>
+    </div>
+
+    <!-- Екран після входу через Steam -->
+    <div class="card" id="profDashboard" style="display:none">
+      <div class="profile-header">
+        <div class="user-box">
+          <div class="steam-ava" id="userAva">ST</div>
+          <div class="user-info">
+            <h3>
+              <span id="userNick">Steam Player</span>
+              <span class="badge" data-i18n="badge_verified">✓ Steam підтверджено</span>
+              <span class="badge pending" data-i18n="st_wait_srv">Очікує першу катку</span>
+            </h3>
+            <div class="steam-id-line" id="userSteamId">SteamID64: 7656119...</div>
+            <a class="steam-link" id="userSteamUrl" href="https://steamcommunity.com/" target="_blank" rel="noopener" data-i18n="open_steam_prof">Відкрити твій профіль у Steam ↗</a>
+          </div>
+        </div>
+        <button type="button" class="danger" id="logoutBtn" data-i18n="btn_logout">Вийти з акаунта</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-lbl" data-i18n="st_kd">K/D (Вбивства / Смерті)</div>
+          <div class="stat-val accent">0.00</div>
+          <div class="stat-sub">0 K / 0 D</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl" data-i18n="st_dmg">Загальний урон (ADR)</div>
+          <div class="stat-val">0</div>
+          <div class="stat-sub">ADR: 0.0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl" data-i18n="st_maps">Зіграно карт</div>
+          <div class="stat-val">0</div>
+          <div class="stat-sub">0% (0 W)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl" data-i18n="st_hs">Хедшоти (HS%)</div>
+          <div class="stat-val">0%</div>
+          <div class="stat-sub">0 HS</div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px">
+        <div class="matches-head">
+          <h3 style="font-size:16px" data-i18n="matches_title">Твої останні катки</h3>
+          <span style="font-size:12.5px;color:var(--muted)" data-i18n="matches_sync">Автоматична синхронізація зі SteamID64</span>
+        </div>
+        <div class="empty-matches" data-i18n="matches_empty">
+          Ти ще не зіграв жодної катки на CSsharkFree (сервер готується до запуску). Як тільки зайдеш у гру зі свого акаунта Steam, тут автоматично з’являться твої реальні матчі, K/D та урон.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span data-i18n="footer_copy">CSsharkFree. Не пов’язаний з Valve.</span>
+  <span><a href="https://t.me/+ctKwA-FFgnkyNDli" target="_blank" rel="noopener">Telegram</a> · <a href="https://t.me/reramer" target="_blank" rel="noopener">@reramer</a></span>
+</footer>
+</div>
+
+<script>
+var SERVER_IP = '';
+
+var T = {
+  uk: {
+    tab_home: 'Головна', tab_profile: 'Мій профіль', btn_steam_login: 'Увійти через Steam',
+    status_text: 'Набір перших гравців • Скоро запуск',
+    hero_title: 'CS<span>shark</span>Free: сервер CS2 без читерів',
+    hero_desc: 'Українська спільнота, чесна адміністрація і VIP із власними звуками, показом урону та кольоровим ніком.',
+    btn_copy: 'Скопіювати', btn_tg_channel: 'Telegram-канал', btn_tg_admin: 'Написати @reramer',
+    ip_soon: 'IP з’явиться у Telegram-каналі',
+    copy_ok: 'Скопійовано. Встав у консоль CS2.',
+    copy_no: 'Не вдалося скопіювати. Виділи текст вручну.',
+    steam_gate_title: 'Авторизація через Steam',
+    steam_gate_desc: 'Натисни кнопку нижче, щоб увійти через офіційну сторінку Steam. Сайт отримає лише твій справжній SteamID64, нік і аватарку — чужий акаунт підставити неможливо.',
+    steam_shield: 'Офіційна перевірка Steam OpenID • Пароль від Steam сайту не передається',
+    steam_err: 'Не вдалося підтвердити вхід через Steam. Спробуй ще раз.',
+    badge_verified: '✓ Steam підтверджено',
+    st_wait_srv: 'Очікує першу катку',
+    open_steam_prof: 'Відкрити твій профіль у Steam ↗',
+    btn_logout: 'Вийти з акаунта',
+    st_kd: 'K/D (Вбивства / Смерті)', st_dmg: 'Загальний урон (ADR)', st_maps: 'Зіграно карт', st_hs: 'Хедшоти (HS%)',
+    matches_title: 'Твої останні катки',
+    matches_sync: 'Автоматична синхронізація зі SteamID64',
+    matches_empty: 'Ти ще не зіграв жодної катки на CSsharkFree (сервер готується до запуску). Як тільки зайдеш у гру зі свого акаунта Steam, тут автоматично з’являться твої реальні матчі, K/D та урон.',
+    sec_tarifs: 'Тарифи', price_free: '0 ₴', price_vip: '100 ₴', price_pre: '200 ₴', per_month: '/ місяць',
+    f1: 'Вхід на всі режими', f2: 'Статистика й ранги', f3: 'Клани та івенти', btn_free: 'Грати безкоштовно',
+    v1: 'Тег <b>[VIP]</b> у чаті', v2: 'Власний звук пострілу, влучання та хедшоту', v3: 'Показ урону при влучанні', v4: 'Різнокольоровий нік на твій вибір', v5: 'Слот поза чергою', btn_vip: 'Купити VIP',
+    p1: '<b>Усе з VIP</b>', p2: 'Кастомні скіни CSsharkFree', p3: 'Тег <b>[PREMIUM]</b>', p4: 'Закриті івенти й турніри', btn_pre: 'Купити Premium',
+    sec_demo: 'Спробуй VIP-перки', lbl_nick: 'Нік', lbl_col: 'Колір',
+    lbl_snd_shot: 'Звук пострілу', lbl_snd_hit: 'Звук влучання', lbl_snd_hs: 'Звук хедшоту',
+    opt_shot_awp: 'AWP Грім', opt_shot_laser: 'Лазерний імпульс', opt_shot_deagle: 'Важкий Deagle',
+    opt_hit_spark: 'Електро-удар', opt_hit_thud: 'Бронебійний глухий', opt_hit_bell: 'Дзвінкий хітмаркер',
+    opt_hs_skull: '💥 Пролом черепа (Жосткий)', opt_hs_bass: '🔊 Бас-вибух + дзвін', opt_hs_cyber: '⚡ Фаталіті розряд',
+    btn_shot: 'Постріл', btn_hit: 'Влучання', btn_hs: 'Хедшот',
+    shot_pop: 'БАХ!', hs_pop: '−100 ХЕДШОТ!',
+    hint_vip: 'VIP активний: змінюй звуки пострілу, влучання та хедшоту вище.',
+    hint_free: 'Режим Free: грають стандартні звуки, зміна звуків та показ урону заблоковані (тільки для VIP).',
+    sec_join: 'Як підключитися',
+    j1: 'Запусти <b>CS2</b> і відкрий консоль клавішею <code>~</code>.',
+    j2: 'Встав команду з кнопки вище: <code>connect IP:порт</code>.',
+    j3: 'Натисни Enter і вибери команду. Усе, ти на сервері.',
+    sec_buy: 'Як купити VIP чи Premium',
+    b1: 'Напиши нам у Telegram, який тариф потрібен.',
+    b2: 'Увійди через Steam на сайті або надішли свій <b>SteamID</b> (можна подивитися на <a href="https://store.steampowered.com/account/" target="_blank" rel="noopener">офіційному сайті Steam</a>) і бажаний колір ніка.',
+    b3: 'Після оплати VIP вмикається на 30 днів.',
+    sec_faq: 'Питання',
+    q1: 'Чи можна грати без оплати?', a1: 'Так. Free дає повний доступ до всіх режимів, VIP лише додає зручності.',
+    q2: 'Що буде, коли місяць закінчиться?', a2: 'Привілеї вимкнуться. Продовжити можна в будь-який момент, нік і кольори збережемо.',
+    q3: 'Правила сервера', a3: 'Без читів і образ, не псуй гру команді, слухай адміністрацію. За читерство бан назавжди.',
+    footer_copy: 'CSsharkFree. Не пов’язаний з Valve.'
+  },
+  en: {
+    tab_home: 'Home', tab_profile: 'My Profile', btn_steam_login: 'Sign in with Steam',
+    status_text: 'Recruiting first players • Launching soon',
+    hero_title: 'CS<span>shark</span>Free: cheat-free CS2 server',
+    hero_desc: 'Friendly community, fair admins, and VIP perks with custom sounds, damage display, and colored nicknames.',
+    btn_copy: 'Copy', btn_tg_channel: 'Telegram Channel', btn_tg_admin: 'Message @reramer',
+    ip_soon: 'IP will be posted in Telegram',
+    copy_ok: 'Copied! Paste it into the CS2 console.',
+    copy_no: 'Failed to copy. Please select the text manually.',
+    steam_gate_title: 'Sign in through Steam',
+    steam_gate_desc: 'Click the button below to log in via the official Steam OpenID page. Only your verified SteamID64, nickname, and avatar are shared.',
+    steam_shield: 'Official Steam OpenID verification • Your Steam password is never shared',
+    steam_err: 'Steam authentication failed. Please try again.',
+    badge_verified: '✓ Steam Verified',
+    st_wait_srv: 'Waiting for first match',
+    open_steam_prof: 'Open your Steam profile ↗',
+    btn_logout: 'Log out',
+    st_kd: 'K/D (Kills / Deaths)', st_dmg: 'Total Damage (ADR)', st_maps: 'Maps Played', st_hs: 'Headshots (HS%)',
+    matches_title: 'Your Recent Matches',
+    matches_sync: 'Auto-synced via SteamID64',
+    matches_empty: 'You have not played any matches on CSsharkFree yet (server is preparing for launch). Once you join from your Steam account, your real matches, K/D, and damage will appear here.',
+    sec_tarifs: 'Tiers', price_free: '$0', price_vip: '$2.5', price_pre: '$5', per_month: '/ month',
+    f1: 'Access to all game modes', f2: 'Stats and ranks', f3: 'Clans and events', btn_free: 'Play for free',
+    v1: '<b>[VIP]</b> chat tag', v2: 'Custom shoot, hit, and headshot sounds', v3: 'Damage indicator on hit', v4: 'Custom colored nickname', v5: 'Reserved slot', btn_vip: 'Get VIP',
+    p1: '<b>Everything in VIP</b>', p2: 'Custom CSsharkFree skins', p3: '<b>[PREMIUM]</b> chat tag', p4: 'Private events and tournaments', btn_pre: 'Get Premium',
+    sec_demo: 'Try VIP perks', lbl_nick: 'Nickname', lbl_col: 'Color',
+    lbl_snd_shot: 'Shot sound', lbl_snd_hit: 'Hit sound', lbl_snd_hs: 'Headshot sound',
+    opt_shot_awp: 'AWP Thunder', opt_shot_laser: 'Laser Pulse', opt_shot_deagle: 'Heavy Deagle',
+    opt_hit_spark: 'Electro Hit', opt_hit_thud: 'Armor Piercing Thud', opt_hit_bell: 'Sharp Hitmarker',
+    opt_hs_skull: '💥 Skull Crunch (Hard)', opt_hs_bass: '🔊 Bass Blast + Bell', opt_hs_cyber: '⚡ Fatality Shock',
+    btn_shot: 'Shoot', btn_hit: 'Body Hit', btn_hs: 'Headshot',
+    shot_pop: 'BANG!', hs_pop: '−100 HEADSHOT!',
+    hint_vip: 'VIP active: customize shoot, hit, and headshot sounds above.',
+    hint_free: 'Free mode: default sounds only, custom sounds & damage popup are locked (VIP only).',
+    sec_join: 'How to connect',
+    j1: 'Launch <b>CS2</b> and open the console with <code>~</code>.',
+    j2: 'Paste the command from above: <code>connect IP:port</code>.',
+    j3: 'Press Enter and pick a team. You are in!',
+    sec_buy: 'How to buy VIP or Premium',
+    b1: 'Message us on Telegram with the tier you want.',
+    b2: 'Sign in with Steam on the site or send your <b>SteamID</b> (check <a href="https://store.steampowered.com/account/" target="_blank" rel="noopener">official Steam</a>) and preferred nickname color.',
+    b3: 'After payment, VIP is activated for 30 days.',
+    sec_faq: 'FAQ',
+    q1: 'Can I play for free?', a1: 'Yes. Free gives full access to all modes; VIP only adds cosmetic and convenience perks.',
+    q2: 'What happens when the month ends?', a2: 'Perks turn off. You can renew anytime, and your nickname and colors are saved.',
+    q3: 'Server rules', a3: 'No cheats or insults, do not grief your team, listen to admins. Cheating results in a permanent ban.',
+    footer_copy: 'CSsharkFree. Not affiliated with Valve.'
+  },
+  ru: {
+    tab_home: 'Главная', tab_profile: 'Мой профиль', btn_steam_login: 'Войти через Steam',
+    status_text: 'Набор первых игроков • Скоро запуск',
+    hero_title: 'CS<span>shark</span>Free: сервер CS2 без читеров',
+    hero_desc: 'Дружное комьюнити, честная администрация и VIP со своими звуками, показом урона и цветным ником.',
+    btn_copy: 'Скопировать', btn_tg_channel: 'Telegram-канал', btn_tg_admin: 'Написать @reramer',
+    ip_soon: 'IP появится в Telegram-канале',
+    copy_ok: 'Скопировано. Вставь в консоль CS2.',
+    copy_no: 'Не удалось скопировать. Выдели текст вручную.',
+    steam_gate_title: 'Авторизация через Steam',
+    steam_gate_desc: 'Нажми кнопку ниже, чтобы войти через официальную страницу Steam. Сайт получит только твой настоящий SteamID64, ник и аватарку — чужой аккаунт подставить невозможно.',
+    steam_shield: 'Официальная проверка Steam OpenID • Пароль от Steam сайту не передаётся',
+    steam_err: 'Не удалось подтвердить вход через Steam. Попробуй ещё раз.',
+    badge_verified: '✓ Steam подтверждён',
+    st_wait_srv: 'Ожидает первую катку',
+    open_steam_prof: 'Открыть твой профиль в Steam ↗',
+    btn_logout: 'Выйти из аккаунта',
+    st_kd: 'K/D (Убийства / Смерти)', st_dmg: 'Общий урон (ADR)', st_maps: 'Сыграно карт', st_hs: 'Хедшоты (HS%)',
+    matches_title: 'Твои последние катки',
+    matches_sync: 'Автоматическая синхронизация со SteamID64',
+    matches_empty: 'Ты ещё не сыграл ни одной катки на CSsharkFree (сервер готовится к запуску). Как только зайдёшь в игру со своего аккаунта Steam, здесь автоматически появятся твои реальные матчи, K/D и урон.',
+    sec_tarifs: 'Тарифы', price_free: '0 ₴', price_vip: '100 ₴', price_pre: '200 ₴', per_month: '/ месяц',
+    f1: 'Вход на все режимы', f2: 'Статистика и ранги', f3: 'Кланы и ивенты', btn_free: 'Играть бесплатно',
+    v1: 'Тег <b>[VIP]</b> в чате', v2: 'Свой звук выстрела, попадания и хедшота', v3: 'Показ урона при попадании', v4: 'Разноцветный ник на твой выбор', v5: 'Слот вне очереди', btn_vip: 'Купить VIP',
+    p1: '<b>Всё из VIP</b>', p2: 'Кастомные скины CSsharkFree', p3: 'Тег <b>[PREMIUM]</b>', p4: 'Закрытые ивенты и турниры', btn_pre: 'Купить Premium',
+    sec_demo: 'Попробуй VIP-перки', lbl_nick: 'Ник', lbl_col: 'Цвет',
+    lbl_snd_shot: 'Звук выстрела', lbl_snd_hit: 'Звук попадания', lbl_snd_hs: 'Звук хедшота',
+    opt_shot_awp: 'AWP Гром', opt_shot_laser: 'Лазерный импульс', opt_shot_deagle: 'Тяжёлый Deagle',
+    opt_hit_spark: 'Электро-удар', opt_hit_thud: 'Бронебойный глухой', opt_hit_bell: 'Звонкий хитмаркер',
+    opt_hs_skull: '💥 Пролом черепа (Жёсткий)', opt_hs_bass: '🔊 Бас-взрыв + звон', opt_hs_cyber: '⚡ Фаталити разряд',
+    btn_shot: 'Выстрел', btn_hit: 'Попадание', btn_hs: 'Хедшот',
+    shot_pop: 'БАХ!', hs_pop: '−100 ХЕДШОТ!',
+    hint_vip: 'VIP активен: меняй звуки выстрела, попадания и хедшота выше.',
+    hint_free: 'Режим Free: стандартные звуки, смена звуков и показ урона заблокированы (только с VIP).',
+    sec_join: 'Как подключиться',
+    j1: 'Запусти <b>CS2</b> и открой консоль клавишей <code>~</code>.',
+    j2: 'Вставь команду с кнопки выше: <code>connect IP:порт</code>.',
+    j3: 'Нажми Enter и выбери команду. Всё, ты на сервере.',
+    sec_buy: 'Как купить VIP или Premium',
+    b1: 'Напиши нам в Telegram, какой тариф нужен.',
+    b2: 'Войди через Steam на сайте или отправь свой <b>SteamID</b> (можно посмотреть на <a href="https://store.steampowered.com/account/" target="_blank" rel="noopener">официальном сайте Steam</a>) и желаемый цвет ника.',
+    b3: 'После оплаты VIP включается на 30 дней.',
+    sec_faq: 'Вопросы',
+    q1: 'Можно ли играть без оплаты?', a1: 'Да. Free даёт полный доступ ко всем режимам, VIP лишь добавляет удобства.',
+    q2: 'Что будет, когда месяц закончится?', a2: 'Привилегии отключатся. Продлить можна в любой момент, ник и цвета сохраним.',
+    q3: 'Правила сервера', a3: 'Без читов и оскорблений, не порть игру команде, слушай администрацию. За читерство бан навсегда.',
+    footer_copy: 'CSsharkFree. Не связан с Valve.'
+  }
+};
+
+var curLang = 'uk';
+var isVip = true;
+var ipEl = document.getElementById('ip');
+var copyBtn = document.getElementById('copy');
+var hint = document.getElementById('hint');
+var langSelect = document.getElementById('lang');
+var demoStatus = document.getElementById('demoStatus');
+
+function getLangDict(lang) {
+  return T[lang] || T.en;
+}
+
+function switchTab(tab) {
+  var isProf = (tab === 'profile');
+  document.getElementById('viewHome').classList.toggle('active', !isProf);
+  document.getElementById('viewProfile').classList.toggle('active', isProf);
+  document.getElementById('tabHome').classList.toggle('active', !isProf);
+  document.getElementById('tabProfile').classList.toggle('active', isProf);
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('tabHome').addEventListener('click', function() { switchTab('home'); });
+document.getElementById('logoBtn').addEventListener('click', function(e) { e.preventDefault(); switchTab('home'); });
+document.getElementById('tabProfile').addEventListener('click', function() { switchTab('profile'); });
+document.getElementById('goProfHero').addEventListener('click', function() { switchTab('profile'); });
+document.getElementById('userPillTop').addEventListener('click', function() { switchTab('profile'); });
+
+// Обробка відповіді від Steam OpenID після повернення зі сторінки Steam
+function checkSteamCallback() {
+  if (window.location.hash && window.location.hash.indexOf('#steam_auth=') === 0) {
+    try {
+      var jsonStr = decodeURIComponent(window.location.hash.slice('#steam_auth='.length));
+      var userObj = JSON.parse(jsonStr);
+      if (userObj && userObj.steamId) {
+        localStorage.setItem('csshark_steam_user', JSON.stringify(userObj));
+        history.replaceState(null, '', window.location.pathname);
+        switchTab('profile');
+      }
+    } catch (e) {}
+  } else if (window.location.search.indexOf('steam_err=1') !== -1) {
+    history.replaceState(null, '', window.location.pathname);
+    switchTab('profile');
+    document.getElementById('authErrorHint').textContent = getLangDict(curLang).steam_err;
+  }
+}
+
+function renderSteamProfile() {
+  var raw = null;
+  try { raw = localStorage.getItem('csshark_steam_user'); } catch (e) {}
+  var loginCard = document.getElementById('loginCard');
+  var dash = document.getElementById('profDashboard');
+  var topLogin = document.getElementById('steamLoginTop');
+  var topPill = document.getElementById('userPillTop');
+
+  if (!raw) {
+    loginCard.style.display = 'block';
+    dash.style.display = 'none';
+    topLogin.style.display = 'inline-flex';
+    topPill.style.display = 'none';
+    return;
+  }
+
+  var user = JSON.parse(raw);
+  loginCard.style.display = 'none';
+  dash.style.display = 'block';
+  topLogin.style.display = 'none';
+  topPill.style.display = 'inline-flex';
+
+  // Верхня кнопка-профіль
+  topPill.innerHTML = '';
+  if (user.ava) {
+    var miniImg = document.createElement('img');
+    miniImg.src = user.ava;
+    miniImg.alt = '';
+    topPill.appendChild(miniImg);
+  }
+  var spanName = document.createElement('span');
+  spanName.textContent = user.nick;
+  topPill.appendChild(spanName);
+
+  // Картка профілю
+  document.getElementById('userNick').textContent = user.nick;
+  document.getElementById('userSteamId').textContent = 'SteamID64: ' + user.steamId;
+  document.getElementById('userSteamUrl').href = 'https://steamcommunity.com/profiles/' + user.steamId;
+
+  var avaEl = document.getElementById('userAva');
+  var initials = (user.nick || 'ST').slice(0, 2).toUpperCase();
+  avaEl.textContent = initials;
+  if (user.ava) {
+    var img = document.createElement('img');
+    img.src = user.ava;
+    img.alt = 'Steam Avatar';
+    img.onerror = function() { avaEl.textContent = initials; };
+    avaEl.innerHTML = '';
+    avaEl.appendChild(img);
+  }
+}
+
+document.getElementById('logoutBtn').addEventListener('click', function() {
+  try { localStorage.removeItem('csshark_steam_user'); } catch (e) {}
+  renderSteamProfile();
+});
+
+function updateIpDisplay() {
+  var dict = getLangDict(curLang);
+  if (SERVER_IP) {
+    ipEl.textContent = 'connect ' + SERVER_IP;
+    copyBtn.disabled = false;
+  } else {
+    ipEl.textContent = dict.ip_soon;
+    copyBtn.disabled = true;
+  }
+}
+
+function updateVipUI() {
+  var dict = getLangDict(curLang);
+  document.getElementById('modeVip').classList.toggle('active', isVip);
+  document.getElementById('modeFree').classList.toggle('active', !isVip);
+  ['boxShot', 'boxHit', 'boxHs'].forEach(function(id) {
+    document.getElementById(id).classList.toggle('locked', !isVip);
+  });
+  ['selShot', 'selHit', 'selHs'].forEach(function(id) {
+    document.getElementById(id).disabled = !isVip;
+  });
+  document.getElementById('col').disabled = !isVip;
+  demoStatus.textContent = isVip ? dict.hint_vip : dict.hint_free;
+  draw();
+}
+
+function setLanguage(lang) {
+  if (!T[lang]) lang = 'uk';
+  curLang = lang;
+  var dict = getLangDict(lang);
+  document.documentElement.lang = lang;
+  langSelect.value = lang;
+  try { localStorage.setItem('csshark_lang', lang); } catch (e) {}
+
+  document.querySelectorAll('[data-i18n]').forEach(function(el) {
+    var key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(function(el) {
+    var key = el.getAttribute('data-i18n-html');
+    if (dict[key]) el.innerHTML = dict[key];
+  });
+  hint.textContent = '';
+  updateIpDisplay();
+  updateVipUI();
+}
+
+langSelect.addEventListener('change', function() {
+  setLanguage(this.value);
+});
+
+document.getElementById('modeVip').addEventListener('click', function() {
+  isVip = true;
+  updateVipUI();
+});
+document.getElementById('modeFree').addEventListener('click', function() {
+  isVip = false;
+  updateVipUI();
+});
+
+copyBtn.addEventListener('click', function() {
+  var dict = getLangDict(curLang);
+  var t = ipEl.textContent;
+  function ok() { hint.textContent = dict.copy_ok; }
+  function no() { hint.textContent = dict.copy_no; }
+  try { navigator.clipboard.writeText(t).then(ok, no); } catch (e) { no(); }
+});
+
+var nick = document.getElementById('nick'), col = document.getElementById('col'), chat = document.getElementById('chat');
+function esc(s) {
+  return s.replace(/[&<>"]/g, function(c) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+  });
+}
+function draw() {
+  var nameHtml = esc(nick.value || 'Shark');
+  if (isVip) {
+    chat.innerHTML = '<span class="tag">[VIP]</span> <span style="color:' + col.value + '">' + nameHtml + '</span>: gg wp';
+  } else {
+    chat.innerHTML = '<span style="color:#8FA3BF">' + nameHtml + '</span>: gg wp';
+  }
+}
+nick.addEventListener('input', draw);
+col.addEventListener('input', draw);
+
+var ac;
+function getAudio() {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+
+function makeNoise(ctx, dur) {
+  var len = Math.floor(ctx.sampleRate * dur);
+  var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  var data = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  var src = ctx.createBufferSource();
+  src.buffer = buf;
+  return src;
+}
+
+function makeDistortion(ctx, amount) {
+  var ws = ctx.createWaveShaper();
+  var n = 256, curve = new Float32Array(n);
+  for (var i = 0; i < n; i++) {
+    var x = i * 2 / n - 1;
+    curve[i] = (3 + amount) * x * 20 * (Math.PI / 180) / (Math.PI + amount * Math.abs(x));
+  }
+  ws.curve = curve;
+  return ws;
+}
+
+function tone(ctx, type, f1, f2, dur, vol, delay) {
+  var t = ctx.currentTime + (delay || 0);
+  var o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f1, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g);
+  g.connect(ctx.destination);
+  o.start(t);
+  o.stop(t + dur);
+}
+
+function playShot() {
+  var ctx = getAudio();
+  var choice = isVip ? document.getElementById('selShot').value : 'default';
+  if (choice === 'awp') {
+    var n = makeNoise(ctx, 0.35), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = 'lowpass'; f.frequency.setValueAtTime(1400, ctx.currentTime);
+    f.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.35);
+    g.gain.setValueAtTime(0.45, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    n.connect(f); f.connect(g); g.connect(ctx.destination); n.start();
+    tone(ctx, 'sawtooth', 160, 32, 0.28, 0.35);
+  } else if (choice === 'laser') {
+    tone(ctx, 'sawtooth', 1600, 140, 0.18, 0.25);
+    tone(ctx, 'sine', 900, 90, 0.2, 0.2);
+  } else if (choice === 'deagle') {
+    var n2 = makeNoise(ctx, 0.22), g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.4, ctx.currentTime);
+    g2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+    n2.connect(g2); g2.connect(ctx.destination); n2.start();
+    tone(ctx, 'triangle', 240, 45, 0.22, 0.35);
+  } else {
+    var n0 = makeNoise(ctx, 0.14), g0 = ctx.createGain();
+    g0.gain.setValueAtTime(0.2, ctx.currentTime);
+    g0.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+    n0.connect(g0); g0.connect(ctx.destination); n0.start();
+    tone(ctx, 'triangle', 150, 50, 0.12, 0.15);
+  }
+}
+
+function playHit() {
+  var ctx = getAudio();
+  var choice = isVip ? document.getElementById('selHit').value : 'default';
+  if (choice === 'spark') {
+    tone(ctx, 'sawtooth', 780, 220, 0.14, 0.22);
+    tone(ctx, 'square', 1100, 400, 0.09, 0.12);
+  } else if (choice === 'thud') {
+    tone(ctx, 'sine', 210, 48, 0.18, 0.35);
+    tone(ctx, 'triangle', 130, 35, 0.18, 0.25);
+  } else if (choice === 'bell') {
+    tone(ctx, 'sine', 1250, 950, 0.16, 0.22);
+    tone(ctx, 'triangle', 2500, 1900, 0.1, 0.1);
+  } else {
+    tone(ctx, 'sine', 420, 280, 0.1, 0.14);
+  }
+}
+
+function playHeadshot() {
+  var ctx = getAudio();
+  var choice = isVip ? document.getElementById('selHs').value : 'default';
+  if (choice === 'skull') {
+    var dist = makeDistortion(ctx, 90);
+    var oSub = ctx.createOscillator(), gSub = ctx.createGain();
+    oSub.type = 'sawtooth';
+    oSub.frequency.setValueAtTime(220, ctx.currentTime);
+    oSub.frequency.exponentialRampToValueAtTime(24, ctx.currentTime + 0.42);
+    gSub.gain.setValueAtTime(0.55, ctx.currentTime);
+    gSub.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.42);
+    oSub.connect(dist); dist.connect(gSub); gSub.connect(ctx.destination);
+    oSub.start(); oSub.stop(ctx.currentTime + 0.42);
+
+    var n = makeNoise(ctx, 0.28), f = ctx.createBiquadFilter(), gN = ctx.createGain();
+    f.type = 'bandpass'; f.frequency.setValueAtTime(1900, ctx.currentTime); f.Q.value = 1.8;
+    gN.gain.setValueAtTime(0.6, ctx.currentTime);
+    gN.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+    n.connect(f); f.connect(gN); gN.connect(ctx.destination); n.start();
+
+    tone(ctx, 'square', 1480, 740, 0.22, 0.28, 0.03);
+    tone(ctx, 'sawtooth', 2200, 1100, 0.18, 0.2, 0.06);
+  } else if (choice === 'bass') {
+    var dist2 = makeDistortion(ctx, 65);
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(160, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(20, ctx.currentTime + 0.5);
+    g.gain.setValueAtTime(0.65, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    o.connect(dist2); dist2.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.5);
+
+    tone(ctx, 'triangle', 1760, 1740, 0.35, 0.26, 0.02);
+    tone(ctx, 'sine', 2640, 2600, 0.4, 0.22, 0.05);
+  } else if (choice === 'cyber') {
+    tone(ctx, 'sawtooth', 2400, 180, 0.35, 0.35);
+    tone(ctx, 'square', 1800, 90, 0.35, 0.3, 0.04);
+    tone(ctx, 'sawtooth', 140, 26, 0.45, 0.45, 0.05);
+  } else {
+    tone(ctx, 'sine', 850, 780, 0.14, 0.18);
+  }
+}
+
+var pop = document.getElementById('pop');
+function show(txt, c) {
+  pop.textContent = txt;
+  pop.style.color = c;
+  pop.classList.remove('go');
+  void pop.offsetWidth;
+  pop.classList.add('go');
+}
+
+document.getElementById('shot').addEventListener('click', function() {
+  playShot();
+  show(getLangDict(curLang).shot_pop, '#E6EEF9');
+});
+document.getElementById('hit').addEventListener('click', function() {
+  playHit();
+  if (isVip) show('−27', '#6FE0FF');
+});
+document.getElementById('hs').addEventListener('click', function() {
+  playHeadshot();
+  if (isVip) show(getLangDict(curLang).hs_pop, '#FF4757');
+});
+
+var savedLang = 'uk';
+try { savedLang = localStorage.getItem('csshark_lang') || 'uk'; } catch (e) {}
+setLanguage(savedLang);
+checkSteamCallback();
+renderSteamProfile();
+</script>
+</body>
+</html>
